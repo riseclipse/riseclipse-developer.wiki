@@ -5,7 +5,7 @@ The tests covered in this document are automatically run by RiseClipse's CI pipe
 
 # Requirements
 
-First off, verify that the environment in which you plan to run the tests is UNIX based, and that Bash is installed (this will be needed to run the test shell scripts).
+First off, verify that the environment in which you plan to run the tests is UNIX based, and that Bash is installed (this will be needed to run the test shell scripts).\
 You will then need to have a local copy of the [riseclipse-validator-scl2003](https://github.com/riseclipse/riseclipse-validator-scl2003) repository.\
 You will also need a working java installation, as the tests will run a `java -jar` command on the SCL validator fatjar.
 
