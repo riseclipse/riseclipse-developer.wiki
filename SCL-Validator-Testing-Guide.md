@@ -83,3 +83,100 @@ And now your directory tree should look like this:
 
 Congratulations, you just created your first snapshot!\
 If you plan on integrating the test you just added to the production test suite, you should commit the input and snapshot files and make a pull request with your changes. Once your changes are integrated, your test will be checked at each CI pipeline run.
+
+## Testing a new validator version
+
+If the validator was modified, chances are that some tests will not produce the same output as before.\
+This is where snapshot testing comes in handy: if the output for one of the validated files changes, the `run_tests.sh` script will let you know about it.
+
+Let's say you have a validator version for which all tests pass. When you run the `run_tests.sh` script, you should get an output of this kind:
+
+```
+Running tests... Done !
+
+=== Passed tests: 1 ===
+> input/ICD_test.xml
+```
+
+Now let's say you just built a new version of the validator, and it breaks one of your tests.\
+When you run the test script again, you should get an output of this kind:
+
+```
+Running tests... Done !
+
+=== Failed tests: 1 ===
+
+> input/ICD_test.xml
+        Expected:
+INFO:    Copyright (c) 2016-2021 CentraleSupélec & EDF.
+INFO:    All rights reserved. This program and the accompanying materials
+INFO:    are made available under the terms of the Eclipse Public License v2.0
+INFO:    which accompanies this distribution, and is available at
+INFO:    https://www.eclipse.org/legal/epl-v20.html
+INFO:    
+INFO:    This tool is part of RiseClipse.
+INFO:    Contributors:
+INFO:        Computer Science Department, CentraleSupélec
+INFO:        EDF R&D
+INFO:    Contacts:
+INFO:        dominique.marcadet@centralesupelec.fr
+INFO:        aurelie.dehouck-neveu@edf.fr
+INFO:    Web site:
+INFO:        https://riseclipse.github.io/
+INFO:    
+INFO:    RiseClipseValidatorSCL version: 1.1.0 a24 (15 october 2021)
+INFO:    
+        Got:
+INFO:    Copyright (c) 2016-2021 CentraleSupélec & EDF.
+INFO:    All rights reserved. This program and the accompanying materials
+INFO:    are made available under the terms of the Eclipse Public License v2.0
+INFO:    which accompanies this distribution, and is available at
+INFO:    https://www.eclipse.org/legal/epl-v20.html
+INFO:    
+INFO:    This tool is part of RiseClipse.
+INFO:    Contributors:
+INFO:        Computer Science Department, CentraleSupélec
+INFO:        EDF R&D
+INFO:    Contacts:
+INFO:        dominique.marcadet@centralesupelec.fr
+INFO:        aurelie.dehouck-neveu@edf.fr
+INFO:    Web site:
+INFO:        https://riseclipse.github.io/
+INFO:    
+INFO:    RiseClipseValidatorSCL version: 1.1.1 a25 (15 december 2021)
+INFO:    
+```
+
+When faced with such a snapshot difference upon running the tests, there are two possibilities:
+
+1. The new validator is malfunctioning, in which case it needs to be fixed and the snapshot needs to remain unchanged
+2. The new validator output is the expected one, and we need to update the snapshot accordingly
+
+In this example we are in the second case, as the only thing that changed in the output is the version name.\
+Jump to the next section to see how to properly update snapshots.
+
+## Updating snapshots
+
+Let's say we want to update the snapshots to match the validator output for a new version.\
+That is the purpose of the `update_snapshots.sh` script, which replaces all snapshots by the current output of the validator for each input file. Note that this implies that all previous snapshots will be overriden, so make sure that all of the new validator outputs are valid before running it!
+
+If you run `update_snapshots.sh` you should get an output of this kind:
+
+```
+Updating snapshots... Done !
+
+=== Updated snapshots: 1 ===
+> snapshots/ICD_test.out
+```
+
+And now when you run `run_tests.sh` again:
+
+```
+Running tests... Done !
+
+=== Passed tests: 1 ===
+> input/ICD_test.xml
+```
+
+Congratulations, your snapshots are now up to date!\
+You will need to update your snapshots at each new validator version, but remember to check the output of `run_tests.sh` before doing so, to make sure that the new validator output is the expected one.
