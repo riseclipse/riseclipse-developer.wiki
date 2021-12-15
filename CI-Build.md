@@ -68,12 +68,53 @@ We now have to ensure this artefact is available for the nexts jobs of our workf
 At this step which is the end of the build job, the `.jar` image can be downloaded as an artefact of this workflow in the Actions section of the repository, and is also available for next jobs.
 
 # Customize the CI Building workflow
+> Note that every changes should be apply inside the .`.github/workflow/mvn-cli.yml` file.  
+
 ## Change build triggers
+Currently, the workflow is triggered whenever you commit to any branch that has the workflow setup (in other words, it has the .github/workflow folder).  
+If you wish to change this behaviour, you have to modify the `on` attribute to add **events** that will trigger the workflow.  
+```yaml
+on: [push, pull_request]
+```
+You can learn more about how to use events at [GitHub's official documentation for Events and triggers](https://docs.github.com/en/actions/learn-github-actions/events-that-trigger-workflows)
 
 ## Change maven version
+If you need to update or change the maven tool version, just change the version number in the action that setups the maven environment:
+```yaml
+    - name: Set up JDK 11
+      uses: actions/setup-java@v2
+      with:
+        java-version: '11' # <== YOUR VERSION HERE
+        distribution: 'adopt' <== YOUR DISTRIBUTION SOURCE HERE
+        cache: maven
+```
 
 ## Change container image
+If you want a specific image of the container that builds the image, change the **based-on** attribute:  
+```yaml
+    runs-on: ubuntu-latest # <== YOUR IMAGE HERE
+```
 
 ## Select the artefact to upload
+If you made changes in the maven config that generates the `.jar` to another folder, just change the path in the upload artifact step:
+```yaml
+    - name: Upload artifact
+      uses: actions/upload-artifact@v2
+      with:
+        name: RiseClipse-cli.jar
+        path: ${{ github.workspace }}/riseclipse-validator-scl2003/fr.centralesupelec.edf.riseclipse.iec61850.scl.validator/target/RiseClipseValidatorSCL-1.1.0-SNAPSHOT.jar # <== YOUR NEW PATH HERE
+```
+> Please note that by default, all path are relative to `$GITHUB_WORKSPACE`.  
 
 ## Add dependent repositories
+If the maven building process requires new repositories to generate the image, just add a checkout action targeting your repository:  
+```yaml
+    - name: Checkout riseclipse-main
+      uses: actions/checkout@v2
+      with:
+        path: riseclipse-main # <== FOLDER NAME IN THE CONTAINER
+        repository: RiseClipse/riseclipse-main # <== REPOSITORY NAME (don't forget to specify the owner) 
+        ref: use-up-to-date-components # <== BRANCH NAME
+```
+
+To be updated...
