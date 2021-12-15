@@ -74,7 +74,20 @@ At this step which is the end of the build job, the `.jar` image can be download
 Currently, the workflow is triggered whenever you commit to any branch that has the workflow setup (in other words, it has the .github/workflow folder).  
 If you wish to change this behaviour, you have to modify the `on` attribute to add **events** that will trigger the workflow.  
 ```yaml
-on: [push, pull_request]
+on:
+  # Trigger the workflow on push or pull request,
+  # but only for the main branch
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  # Also trigger on page_build, as well as release created events
+  page_build:
+  release:
+    types: # This configuration does not affect the page_build event above
+      - created
 ```
 You can learn more about how to use events at [GitHub's official documentation for Events and triggers](https://docs.github.com/en/actions/learn-github-actions/events-that-trigger-workflows)
 
