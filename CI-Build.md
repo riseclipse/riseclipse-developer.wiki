@@ -61,7 +61,7 @@ We now have to ensure this artefact is available for the nexts jobs of our workf
 At this step which is the end of the build job, the `.jar` image can be downloaded as an artefact of this workflow in the Actions section of the repository, and is also available for next jobs.
 
 # Customize the CI Building workflow
-> Note that every changes should be apply inside the .`.github/workflow/mvn-cli.yml` file.  
+> Note that every changes should be apply inside the `.github/workflow/mvn-cli.yml` file.  
 
 ## Change build triggers
 Currently, the workflow is triggered whenever you commit to any branch that has the workflow setup (in other words, it has the .github/workflow folder).  
