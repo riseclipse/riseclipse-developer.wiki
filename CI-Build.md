@@ -1,11 +1,7 @@
 # Describing the building workflow
 ## Trigger the workflow and how it works
 
-Commit and push changes to any branch.  
-CI Worflow is automatically triggered and starts the building process.  
-An Ubuntu based container is created where all our commands will setup the process.  
-A container is dedicated to only **1 job** which has **multiple steps**.  
-Therefore, the **build** process has its own **job** as described in the .yml. The same goes for the test and deploy jobs.  
+Commit and push changes to any branch. The CI Worflow is automatically triggered and starts the building process. An Ubuntu based container is created where all our commands will setup the process. A container is dedicated to only **1 job** which has **multiple steps**. Therefore, the **build** process has its own **job** as described in the .yml. The same goes for the test and deploy jobs.  
 ```yaml
 jobs:
   build:
@@ -14,11 +10,9 @@ jobs:
 
 ## Building process
 ### 1. Cloning repositories
-We download all required repositories to build the image.  
-This is done using a GitHub provided actions that _checkouts_ (clones and switches) to specified repositories inside our container.  
-The benefits of using this action is that GitHub uses its own ressources to (nearly) instantly clone the repository, whereas cloning would take a few minutes.  
+We download all required repositories to build the image. This is done using a GitHub provided actions that _checkouts_ (clones and switches) to specified repositories inside our container. The benefits of using this action is that GitHub uses its own ressources to (nearly) instantly clone the repository, whereas cloning would take a few minutes.  
 
-A checkout action looks as the following:
+A checkout action looks like the following:
 ```yaml
     - name: Checkout riseclipse-metamodel-nsd2016
       uses: actions/checkout@v2
@@ -40,8 +34,7 @@ Once again, GitHub provides a specific action that automatically setups a maven 
 ```
 
 ### 3. Build using maven
-Now that everything is setup, we can start the build using a simple maven command: `mvn install`.  
-Priorly, we just ensure our current working directory is at the right place, which for this project is:  
+Now that everything is setup, we can start the build using a simple maven command: `mvn install`. Priorly, we just ensure our current working directory is at the right place, which for this project is:  
 `riseclipse-developer/fr.centralesupelec.edf.riseclipse.developer.maven.validator.scl`  
 
 This corresponds to this step in the job:  
@@ -73,6 +66,7 @@ At this step which is the end of the build job, the `.jar` image can be download
 ## Change build triggers
 Currently, the workflow is triggered whenever you commit to any branch that has the workflow setup (in other words, it has the .github/workflow folder).  
 If you wish to change this behaviour, you have to modify the `on` attribute to add **events** that will trigger the workflow.  
+For instance, you can only trigger the workflow when you commit to a specific branch using the `branches` attribute. You can also trigger only when you do `pull_request`, `push` or `tag` commits
 ```yaml
 on:
   # Trigger the workflow on push or pull request,
@@ -103,7 +97,7 @@ If you need to update or change the maven tool version, just change the version 
 ```
 
 ## Change container image
-If you want a specific image of the container that builds the image, change the **based-on** attribute:  
+If you want a specific image of the container that builds the image, change the `based-on` attribute:  
 ```yaml
     runs-on: ubuntu-latest # <== YOUR IMAGE HERE
 ```
@@ -115,7 +109,8 @@ If you made changes in the maven config that generates the `.jar` to another fol
       uses: actions/upload-artifact@v2
       with:
         name: RiseClipse-cli.jar
-        path: ${{ github.workspace }}/riseclipse-validator-scl2003/fr.centralesupelec.edf.riseclipse.iec61850.scl.validator/target/RiseClipseValidatorSCL-1.1.0-SNAPSHOT.jar # <== YOUR NEW PATH HERE
+        # YOUR NEW PATH BELOW
+        path: ${{ github.workspace }}/riseclipse-validator-scl2003/fr.centralesupelec.edf.riseclipse.iec61850.scl.validator/target/RiseClipseValidatorSCL-1.1.0-SNAPSHOT.jar
 ```
 > Please note that by default, all path are relative to `$GITHUB_WORKSPACE`.  
 
