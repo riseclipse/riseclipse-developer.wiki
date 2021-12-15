@@ -1,4 +1,4 @@
-# Release
+# Overview of the release job
 
 The release job is constituted of 3 types of steps. It is run after the _build_ and _test_ jobs, and only when a tag is pushed.
 
@@ -62,3 +62,17 @@ If the CI succeeds, the release will be available on the repository website.
         asset_name: RiseClipse-cli.jar
         asset_content_type: application/jar
 ```
+
+# Customisation of the release job
+
+The current job used has been detailed in the previous section, but it can be customized if needed
+
+## Job configuration
+
+## Steps configuration
+
+### Get the artifact
+
+### Create the release
+
+### Upload the assets
