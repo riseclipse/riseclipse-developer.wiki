@@ -48,7 +48,7 @@ This step creates the release with the parameters except the files. It will allo
 ## Upload the assets
 
 For each asset (in this case the .jar files), a step using the action `actions/upload-release-asset@v1` is needed. It uses the previously created, and upload the artifacts to its url.
-If the CI succeeds, the release will be available on the repository website.
+If the CI succeeds, the release will be available on the repository website.
 
 ```yaml
     - name: Upload Release Asset
@@ -63,16 +63,38 @@ If the CI succeeds, the release will be available on the repository website.
         asset_content_type: application/jar
 ```
 
-# Customisation of the release job
+# Customisation of the release job
 
 The current job used has been detailed in the previous section, but it can be customized if needed
 
 ## Job configuration
 
+The job is a list of ordered steps. The current order is detailed before, but it can be changed. The order of execution of the steps is the order of the list in the YAML file. 
+
 ## Steps configuration
+
+A Github Action job is constituted of a name and an action thas has settings. The following sections will detail what useful tweaks could be used to customize the jobs.
 
 ### Get the artifact
 
+In this step, you can customize the name and the path of the artifact. The name must match the one of the corresponding counterpart action `actions/upload-artifact@v2`. The path also can be customized, but there is generally no need to do so, because it doesn’t appear in the final products of the CI.
+
 ### Create the release
 
+In this step, some parameters are interesting to customize.
+- `tag_name`: generally a version tag, but can be expanded or changed. It also could be set automatically to match a version string in the project and then generating a tag, instead of fetching the version from the git tag.
+- `release_name`: Just a matter of style
+- `draft`: This parameter set the release as a draft instead of published, it allows to delete it easily or to edit it.
+- `prerelease`: This parameter is a flag mainly used to indicate the stability of the release
+
+There is a lot of others settings, that are listed on (the official documentation)[https://github.com/actions/create-release]
+
 ### Upload the assets
+
+This step add the files to the release. It has to be called for every file.
+- `upload_url`: This parameter receive an upload url to the release. Here, it neeeds to be set on the variable pointing on the previously created release.
+- `asset_path`: The path to the file
+- `asset_name`: The name of the file for when it is downloaded.
+The parameter `asset_content_type` defines the Media type of the file, so in this CI, it should stay on `application/jar`.
+
+A list can be found on (the official documentation)[https://github.com/marketplace/actions/github-upload-release-artifacts]
