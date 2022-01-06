@@ -207,4 +207,4 @@ You will need to update your snapshots at each new validator version, but rememb
 
 If you want to run tests for other formats than SCL, you will need to specify the format to the `run_tests.sh` and `update_snapshots.sh` scripts as an argument.\
 You will also need to place the files you want to test under a `*format_name*/input` directory in the `riseclipse-validators-test` repository.\
-Please refer to the `--help` option of each script for more information on their usage.
+Please refer to the `--help` option of each script for more information regarding their usage.
