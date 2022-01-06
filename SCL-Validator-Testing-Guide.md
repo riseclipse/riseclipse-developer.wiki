@@ -176,7 +176,13 @@ Jump to the next section to see how to properly update snapshots.
 Let's say we want to update the snapshots to match the validator output for a new version.\
 That is the purpose of the `update_snapshots.sh` script, which replaces all snapshots by the current output of the validator for each input file. Note that this implies that all previous snapshots will be overriden, so make sure that all of the new validator outputs are valid before running it!
 
-If you run `./update_snapshots.sh scl` you should get an output of this kind:
+If you run:
+
+```sh
+./update_snapshots.sh scl
+```
+
+you should get an output of this kind:
 
 ```
 Updating snapshots for the 'scl' format... Done !
@@ -188,11 +194,17 @@ Updating snapshots for the 'scl' format... Done !
 And now when you run `run_tests.sh` again:
 
 ```
-Running tests... Done !
+Running tests for the 'scl' format... Done !
 
 === Passed tests: 1 ===
-> input/ICD_test.xml
+> input/test.xml
 ```
 
 Congratulations, your snapshots are now up to date!\
 You will need to update your snapshots at each new validator version, but remember to check the output of `run_tests.sh` before doing so, to make sure that the new validator output is the expected one.
+
+## Testing other formats
+
+If you want to run tests for other formats than SCL, you will need to specify the format to the `run_tests.sh` and `update_snapshots.sh` scripts as an argument.\
+You will also need to place the files you want to test under a `*format_name*/input` directory in the `riseclipse-validators-test` repository.\
+Please refer to the `--help` option of each script for more information on their usage.
