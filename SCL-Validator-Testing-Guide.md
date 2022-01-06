@@ -6,7 +6,7 @@ The tests covered in this document are automatically run by RiseClipse's CI pipe
 # Requirements
 
 First off, verify that the environment in which you plan to run the tests is UNIX based, and that Bash is installed (this will be needed to run the test shell scripts).\
-You will then need to have a local copy of the [riseclipse-validator-scl2003](https://github.com/riseclipse/riseclipse-validator-scl2003) repository.\
+You will then need to have a local copy of the [riseclipse-validator-scl2003](https://github.com/riseclipse/riseclipse-validator-scl2003)  and [riseclipse-validators-test](https://github.com/riseclipse/riseclipse-validators-test) repositories.\
 You will also need a working java installation, as the tests will run a `java -jar` command on the SCL validator fatjar.
 
 Speaking of the SCL validator, you will need to have it built locally in order to run the tests.\
@@ -17,17 +17,28 @@ The resulting `RiseClipseValidatorSCL-*version*.jar` should be located in the `r
 Below you can find the test directory structure:
 
 ```
-riseclipse-validator-scl2003/test
-├── input
-│   └── ICD_test.xml
+riseclipse-validators-test/
+├── nsd
+│   ├── input
+│   │   └── *.nsd
+│   └── snapshots
+│       └── *.out
+├── ocl
+│   ├── input
+│   │   └── *.ocl
+│   └── snapshots
+│       └── *.out
 ├── run_tests.sh
+├── scl
+│   ├── input
+│   │   └── *.xml
+│   └── snapshots
+│       └── *.out
 ├── setup_vars.sh
-├── snapshots
-│   └── ICD_test.out
 └── update_snapshots.sh
 ```
 
-The `input` folder is where you will place the SCL `.xml` files that need to be validated, and the `snapshots` folder will contain the validator output for each input file.
+The `input` folders in each format directory are where you will place the files that need to be validated, and the `snapshots` folder will contain the validator output for each input file.
 
 The use for the remaining files of this directory will be detailed in the testing guide.
 
@@ -41,43 +52,48 @@ This is where the Bash script `run_tests.sh` comes into play. It has two purpose
 1. Compare the SCL validator output for each input file with its corresponding snapshot in the `snapshots` folder
 2. Create a new snapshot based on the validator output for each input file that has no existing snapshot
 
-Now let's say you added a `other_test.xml` file in the `input` folder. Your directory structure should look like this:
+Now let's say you added a `test.xml` file in the `scl/input` folder. Your directory structure should look like this:
 
 ```
-├── input
-│   ├── ICD_test.xml
-│   └── other_test.xml
+riseclipse-validators-test/
+|   ...
 ├── run_tests.sh
+├── scl
+│   ├── input
+│   |   └── test.xml
 ├── setup_vars.sh
-├── snapshots
-│   └── ICD_test.out
 └── update_snapshots.sh
 ```
 
-As you can see there is no `snapshots/other_test.out` file yet, that is because we need to generate it.\
-When running the `run_tests.sh` script, if your installation is working you should get an output of this kind:
+As you can see there is no `scl/snapshots/other_test.out` file yet, that is because we need to generate it.\
+In order to do this, we will use the `run_tests.sh` script. In your terminal, run:
+
+```sh
+./run_tests.sh scl
+```
+
+This will run tests for the SCL format, and create snapshots for the tests that did not have one yet.\
+If your installation is working correctly, you should get an output of this kind:
 
 ```
-Running tests... Done !
+Running tests for the 'scl' format... Done !
 
 === Created snapshots: 1 ===
-> snapshots/other_test.out
-
-=== Passed tests: 1 ===
-> input/ICD_test.xml
+> scl/snapshots/test.out
 ```
 
 And now your directory tree should look like this:
 
 ```
-├── input
-│   ├── ICD_test.xml
-│   └── other_test.xml
+riseclipse-validators-test/
+|   ...
 ├── run_tests.sh
+├── scl
+│   ├── input
+│   |   └── test.xml
+│   ├── snapshots
+│   |   └── test.out
 ├── setup_vars.sh
-├── snapshots
-│   ├── ICD_test.out
-│   └── other_test.out
 └── update_snapshots.sh
 ```
 
@@ -92,21 +108,21 @@ This is where snapshot testing comes in handy: if the output for one of the vali
 Let's say you have a validator version for which all tests pass. When you run the `run_tests.sh` script, you should get an output of this kind:
 
 ```
-Running tests... Done !
+Running tests for the 'scl' format... Done !
 
 === Passed tests: 1 ===
-> input/ICD_test.xml
+> scl/input/test.xml
 ```
 
 Now let's say you just built a new version of the validator, and it breaks one of your tests.\
 When you run the test script again, you should get an output of this kind:
 
 ```
-Running tests... Done !
+Running tests for the 'scl' format... Done !
 
 === Failed tests: 1 ===
 
-> input/ICD_test.xml
+> scl/input/test.xml
         Expected:
 INFO:    Copyright (c) 2016-2021 CentraleSupélec & EDF.
 INFO:    All rights reserved. This program and the accompanying materials
@@ -160,13 +176,13 @@ Jump to the next section to see how to properly update snapshots.
 Let's say we want to update the snapshots to match the validator output for a new version.\
 That is the purpose of the `update_snapshots.sh` script, which replaces all snapshots by the current output of the validator for each input file. Note that this implies that all previous snapshots will be overriden, so make sure that all of the new validator outputs are valid before running it!
 
-If you run `update_snapshots.sh` you should get an output of this kind:
+If you run `./update_snapshots.sh scl` you should get an output of this kind:
 
 ```
-Updating snapshots... Done !
+Updating snapshots for the 'scl' format... Done !
 
 === Updated snapshots: 1 ===
-> snapshots/ICD_test.out
+> scl/snapshots/test.out
 ```
 
 And now when you run `run_tests.sh` again:
