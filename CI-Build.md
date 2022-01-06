@@ -47,18 +47,21 @@ This corresponds to this step in the job:
 ```
 
 ### 4. Generated artefact
-The maven plugin is configured to generate a `.jar` artefact which is our usable RiseClipse tool.  
-> Please note that currently, the workflow only generates a `.jar` image of the **CLI** version of RiseClipse.  
+The maven plugin is configured to generate some `.jar` artefacts which are our usable RiseClipse tools.
 
-We now have to ensure this artefact is available for the nexts jobs of our workflow using a GitHub provided actions that _uplaods_ the artifact.  
+In order to distribute the `.jar` files, they need to be formatted. The `Rename artefacts and zip them all` renames the files to more friendly names and places to deal with in the CI, and create a ZIP of them.
+
+We now have to ensure the artefacts are available for the nexts jobs of our workflow using a GitHub provided actions that _uploads_ the artifact.
 ```yaml
     - name: Upload artifact
       uses: actions/upload-artifact@v2
       with:
         name: RiseClipse-cli.jar
-        path: ${{ github.workspace }}/riseclipse-validator-scl2003/fr.centralesupelec.edf.riseclipse.iec61850.scl.validator/target/RiseClipseValidatorSCL-1.1.0-SNAPSHOT.jar
+        path: ${{ github.workspace }}/RiseClipse-Validator-SCL-CLI.jar
 ```
-At this step which is the end of the build job, the `.jar` image can be downloaded as an artefact of this workflow in the Actions section of the repository, and is also available for next jobs.
+The previous action is used for each artifact.
+
+At this step which is the end of the build job, the `.jar` files can be downloaded as  artefacts of this workflow in the Actions section of the repository, and are also available for next jobs.
 
 # Customize the CI Building workflow
 > Note that every changes should be apply inside the `.github/workflow/mvn-cli.yml` file.  
@@ -92,7 +95,7 @@ If you need to update or change the maven tool version, just change the version 
       uses: actions/setup-java@v2
       with:
         java-version: '11' # <== YOUR VERSION HERE
-        distribution: 'adopt' <== YOUR DISTRIBUTION SOURCE HERE
+        distribution: 'adopt' # <== YOUR DISTRIBUTION SOURCE HERE
         cache: maven
 ```
 
@@ -110,7 +113,7 @@ If you made changes in the maven config that generates the `.jar` to another fol
       with:
         name: RiseClipse-cli.jar
         # YOUR NEW PATH BELOW
-        path: ${{ github.workspace }}/riseclipse-validator-scl2003/fr.centralesupelec.edf.riseclipse.iec61850.scl.validator/target/RiseClipseValidatorSCL-1.1.0-SNAPSHOT.jar
+        path: ${{ github.workspace }}/RiseClipse-Validator-SCL-CLI.jar
 ```
 > Please note that by default, all path are relative to `$GITHUB_WORKSPACE`.  
 
@@ -124,5 +127,3 @@ If the maven building process requires new repositories to generate the image, j
         repository: RiseClipse/riseclipse-main # <== REPOSITORY NAME (don't forget to specify the owner) 
         ref: use-up-to-date-components # <== BRANCH NAME
 ```
-
-To be updated...
