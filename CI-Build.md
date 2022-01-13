@@ -23,6 +23,8 @@ A checkout action looks like the following:
         repository: RiseClipse/riseclipse-metamodel-nsd2016
         ref: use-up-to-date-components
 ```
+- `path` is the location of the folder inside the github action container.
+- `repository` is the name of the github repository in the form `<owner>/<repository_name>`
 
 ### 2. Installing maven
 Once again, GitHub provides a specific action that automatically setups a maven environment for us using this:
