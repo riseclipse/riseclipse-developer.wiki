@@ -25,6 +25,7 @@ A checkout action looks like the following:
 ```
 - `path` is the location of the folder inside the github action container.
 - `repository` is the name of the github repository in the form `<owner>/<repository_name>`
+- `ref` is the branch name
 
 ### 2. Installing maven
 Once again, GitHub provides a specific action that automatically setups a maven environment for us using this:
@@ -68,7 +69,7 @@ The previous action is used for each artifact.
 At this step which is the end of the build job, the `.jar` files can be downloaded as  artefacts of this workflow in the Actions section of the repository, and are also available for next jobs.
 
 # Customize the CI Building workflow
-> Note that every changes should be apply inside the `.github/workflow/mvn-cli.yml` file.  
+> Note that every changes should be apply inside the `.github/workflow/CI-CD-Workflow.yml` file.  
 
 ## Change build triggers
 Currently, the workflow is triggered whenever you commit to any branch that has the workflow setup (in other words, it has the .github/workflow folder).  
