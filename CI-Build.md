@@ -1,6 +1,12 @@
 # Describing the building workflow
 The workflow file is available in the `dev-ci` branch at `/.github/workflows/CI-CD-Workflow.yml`
 
+[The file](https://github.com/riseclipse/riseclipse-developer/blob/dev-ci/.github/workflows/CI-CD-Worflow.yml)
+
+[The GitHub Actions interface](https://github.com/riseclipse/riseclipse-developer/actions)
+
+[The GitHub Actions documentation](https://docs.github.com/en/actions)
+
 ## Trigger the workflow and how it works
 
 Commit and push changes to any branch. The CI Worflow is automatically triggered and starts the building process. An Ubuntu based container is created where all our commands will setup the process. A container is dedicated to only **1 job** which has **multiple steps**. Therefore, the **build** process has its own **job** as described in the .yml. The same goes for the test and deploy jobs.  
