@@ -1,5 +1,11 @@
 # Overview of the release job
 
+[The file](https://github.com/riseclipse/riseclipse-developer/blob/dev-ci/.github/workflows/CI-CD-Worflow.yml)
+
+[The GitHub Actions interface](https://github.com/riseclipse/riseclipse-developer/actions)
+
+[The GitHub Actions documentation](https://docs.github.com/en/actions)
+
 The release job is constituted of 3 types of steps. It is run after the _build_ and _test_ jobs, and only when a tag is pushed.
 
 ```yaml
