@@ -36,17 +36,15 @@ riseclipse-validators-test/
 │       └── *.out
 ├── scripts
 │   ├── ...
-│   ├── run_tests.sh
 │   ├── update_nsd.sh
-│   ├── update_ocl.sh
-│   └── update_snapshots.sh
+│   └── update_ocl.sh
 ├── run_tests.py
 ├── update_snapshots.py
 └── utils.py
 
 ```
 
-The `input` folders in the `scl` directory is where you will place the files that need to be validated (example: `myfile.xml`) along with their configuration (example: `myfile.conf.json`), and the `snapshots` folder will contain the validator output for each input file.
+The `input` folder in the `scl` directory is where you will place the SCL files that need to be validated (example: `myfile.xml`) along with their configuration (example: `myfile.conf.json`), and the `snapshots` folder will contain the validator output for each input file.
 
 The use for the remaining files of this directory will be detailed in the testing guide.
 
@@ -54,59 +52,88 @@ The use for the remaining files of this directory will be detailed in the testin
 
 ## Snapshot setup
 
-Upon adding a new file to be validated in the `input` folder, there will be no corresponding snapshot in the `snapshots` folder.\
-This is where the Bash script `run_tests.sh` comes into play. It has two purposes:
+Upon adding a new file to be validated in the `scl/input` folder, there will be no corresponding snapshot in the `scl/snapshots` folder.\
+This is where the Python script `run_tests.py` comes into play. It has two purposes:
 
-1. Compare the SCL validator output for each input file with its corresponding snapshot in the `snapshots` folder
+1. Compare the SCL validator output for each input file (using its config defined in a `.conf.json` file) with its corresponding snapshot in the `scl/snapshots` folder
 2. Create a new snapshot based on the validator output for each input file that has no existing snapshot
 
 Now let's say you added a `test.xml` file in the `scl/input` folder. Your directory structure should look like this:
 
 ```
 riseclipse-validators-test/
-|   ...
-├── run_tests.sh
+├── ...
 ├── scl
 │   ├── input
-│   |   └── test.xml
-├── setup_vars.sh
-└── update_snapshots.sh
+│   │   └── test.xml
+├── run_tests.py
+├── update_snapshots.py
+└── utils.py
 ```
 
-As you can see there is no `scl/snapshots/other_test.out` file yet, that is because we need to generate it.\
-In order to do this, we will use the `run_tests.sh` script. In your terminal, run:
+As you can see there is no `scl/snapshots/test.out` file yet, that is because we need to generate it.\
+In order to do this, we will use the `run_tests.py` Python script. In your terminal, run:
 
 ```sh
-./run_tests.sh scl
+python run_tests.py
 ```
 
 This will run tests for the SCL format, and create snapshots for the tests that did not have one yet.\
 If your installation is working correctly, you should get an output of this kind:
 
 ```
-Running tests for the 'scl' format... Done !
+Test command: /path/to/riseclipse-validator-scl2003-test/scripts/run_tests.sh -o -n "/path/to/riseclipse-validator-scl2003-test/scl/input/test.xml"
+Running tests... Done !
 
 === Created snapshots: 1 ===
-> scl/snapshots/test.out
+> /path/to/riseclipse-validator-scl2003-test/scl/snapshots/ICD_test.out
 ```
 
 And now your directory tree should look like this:
 
 ```
 riseclipse-validators-test/
-|   ...
-├── run_tests.sh
+├── ...
 ├── scl
 │   ├── input
-│   |   └── test.xml
+│   │   └── test.xml
 │   ├── snapshots
-│   |   └── test.out
-├── setup_vars.sh
-└── update_snapshots.sh
+│   │   └── test.out
+├── run_tests.py
+├── update_snapshots.py
+└── utils.py
 ```
 
 Congratulations, you just created your first snapshot!\
 If you plan on integrating the test you just added to the production test suite, you should commit the input and snapshot files and make a pull request with your changes. Once your changes are integrated, your test will be checked at each CI pipeline run.
+
+## Using configuration files
+
+As discussed earlier, it is possible to provide specific configuration for each SCL file.\
+When you add a new SCL file in the `scl/input` folder (say `scl/input/test.xml`), add a new JSON file with the same name as the SCL file but replace `.xml` by `.conf.json` (`scl/input/test.conf.json`).
+
+Your directory structure should look like this:
+
+riseclipse-validators-test/
+├── ...
+├── scl
+│   ├── input
+│   │   ├── test.conf.json
+│   │   └── test.xml
+├── run_tests.py
+├── update_snapshots.py
+└── utils.py
+
+### Configuration files format
+
+`.conf.json` files must follow the following format:
+
+```json
+{
+    "ocl": "*" | ["dir1", "dir2"],
+    "nsd": "*" | ["dir3", "dir4"]
+}
+```
 
 ## Testing a new validator version
 
