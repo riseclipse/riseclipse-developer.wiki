@@ -78,7 +78,7 @@ In order to do this, we will use the `run_tests.py` Python script. In your termi
 python run_tests.py
 ```
 
-This will run tests for the SCL format, and create snapshots for the tests that did not have one yet.\
+This will run tests for all SCL files (you can also provide specific paths to specific SCL files as an argument to `run_tests.py`), and create snapshots for the tests that did not have one yet.\
 If your installation is working correctly, you should get an output of this kind:
 
 ```
@@ -105,12 +105,14 @@ riseclipse-validators-test/
 ```
 
 Congratulations, you just created your first snapshot!\
+Note that we did not use any configuration file alongside the `test.xml` files, which means the entirety of the `ocl` and `nsd` folders is used to validate the file, which is likely not what you want. Refer to the next section for more information on configuration files.
+
 If you plan on integrating the test you just added to the production test suite, you should commit the input and snapshot files and make a pull request with your changes. Once your changes are integrated, your test will be checked at each CI pipeline run.
 
 ## Using configuration files
 
 As discussed earlier, it is possible to provide specific configuration for each SCL file.\
-When you add a new SCL file in the `scl/input` folder (say `scl/input/test.xml`), add a new JSON file with the same name as the SCL file but replace `.xml` by `.conf.json` (`scl/input/test.conf.json`).
+When you add a new SCL file in the `scl/input` folder (`scl/input/test.xml`), add a new JSON file with the same name as the SCL file but replace `.xml` by `.conf.json` (`scl/input/test.conf.json`).
 
 Your directory structure should look like this:
 
@@ -128,12 +130,46 @@ riseclipse-validators-test/
 
 `.conf.json` files must follow the following format:
 
-```json
+```
 {
     "ocl": "*" | ["dir1", "dir2"],
-    "nsd": "*" | ["dir3", "dir4"]
+    "nsd": "*" | ["dir3", "dir4"],
+    # All options below are optional and will be passed directly to the SCL validator JAR.
+    # Please refer to its help command for more information about these options.
+    "verbose": 1,
+    "info": 1,
+    "warning": 1,
+    "error": 1,
+    "use-color": 1,
+    "make-explicit-links": 1,
+    "display-nsd-messages": 1,
+    "do-not-display-copyright": 1,
+    "help-environment": 1
 }
 ```
+
+Note that the paths specified in the `ocl` and `nsd` fields are relative to the `ocl` and `nsd` folder respectively.\
+If the `ocl` (resp. `nsd`) field is omitted, no OCL (resp. NSD) validation will be performed.\
+To validate using all OCL (resp. NSD) files, provide `"*"` as value to the `ocl` (resp. `nsd`) field.
+For example, to include all OCL files under the `ocl/RequiredAttributes` directory, the configuration file would look like this:
+
+```json
+{
+    "ocl": ["RequiredAttributes"]
+}
+```
+
+And after running `python run_tests.py` you should see something like:
+
+```
+Test command: /path/to/riseclipse-validator-scl2003-test/scripts/run_tests.sh -oRequiredAttributes   "/path/to/riseclipse-validator-scl2003-test/scl/input/test.xml"
+Running tests... Done !
+
+=== Created snapshots: 1 ===
+> /path/to/riseclipse-validator-scl2003-test/scl/snapshots/test.out
+```
+
+You can see in the `Test command` being desplayed on the screen that the `RequiredAttributes` folder has been passed to the underlying Bash script's `-o` (OCL) option, which means that our config was parsed correctly.
 
 ## Testing a new validator version
 
