@@ -12,6 +12,12 @@ You will also need a working java installation, as the tests will run a `java -j
 Speaking of the SCL validator, you will need to have it built locally in order to run the tests.\
 The resulting `RiseClipseValidatorSCL-*version*.jar` should be located in the `riseclipse-validator-scl2003/fr.centralesupelec.edf.riseclipse.iec61850.scl.validator/target` directory.
 
+## Special instructions for OS X systems
+
+The scripts described in this documentation use GNU `getopt` to parse options from the command line.\
+As OS X `getopt` does not support long options and has a slightly different syntax compared to GNU `getopt`, you should install GNU `getopt` on your system.\
+See [this Stackoverflow answer](https://stackoverflow.com/a/37485578/18736490) for detailed instructions to install GNU `getopt` on OS X.
+
 # Tests structure
 
 Below you can find the test directory structure:
@@ -19,26 +25,28 @@ Below you can find the test directory structure:
 ```
 riseclipse-validators-test/
 ├── nsd
-│   ├── input
-│   │   └── *.nsd
-│   └── snapshots
-│       └── *.out
+│   └── ...
 ├── ocl
+│   └── ...
+├── scl
 │   ├── input
-│   │   └── *.ocl
+│   │   ├── *.conf.json
+│   │   └── *.xml
 │   └── snapshots
 │       └── *.out
-├── run_tests.sh
-├── scl
-│   ├── input
-│   │   └── *.xml
-│   └── snapshots
-│       └── *.out
-├── setup_vars.sh
-└── update_snapshots.sh
+├── scripts
+│   ├── ...
+│   ├── run_tests.sh
+│   ├── update_nsd.sh
+│   ├── update_ocl.sh
+│   └── update_snapshots.sh
+├── run_tests.py
+├── update_snapshots.py
+└── utils.py
+
 ```
 
-The `input` folders in each format directory are where you will place the files that need to be validated, and the `snapshots` folder will contain the validator output for each input file.
+The `input` folders in the `scl` directory is where you will place the files that need to be validated (example: `myfile.xml`) along with their configuration (example: `myfile.conf.json`), and the `snapshots` folder will contain the validator output for each input file.
 
 The use for the remaining files of this directory will be detailed in the testing guide.
 
